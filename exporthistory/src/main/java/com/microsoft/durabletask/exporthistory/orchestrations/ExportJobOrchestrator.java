@@ -149,38 +149,39 @@ public class ExportJobOrchestrator implements TaskOrchestration {
             List<String> instanceIds,
             ExportJobConfiguration config) {
 
+        List<ExportResult> lastResults = null;
+        List<ExportResult> lastFailedResults = null;
+
         for (int attempt = 1; attempt <= MAX_RETRY_ATTEMPTS; attempt++) {
-            List<ExportResult> results = exportBatch(ctx, instanceIds, config);
-            List<ExportResult> failedResults = results.stream()
+            lastResults = exportBatch(ctx, instanceIds, config);
+            lastFailedResults = lastResults.stream()
                     .filter(r -> !r.isSuccess())
                     .collect(Collectors.toList());
 
-            if (failedResults.isEmpty()) {
-                return new BatchExportResult(true, results.size(), null);
+            if (lastFailedResults.isEmpty()) {
+                return new BatchExportResult(true, lastResults.size(), null);
             }
 
-            // Last attempt — return failures without retrying
-            if (attempt >= MAX_RETRY_ATTEMPTS) {
-                final int finalAttempt = attempt;
-                List<ExportFailure> failures = failedResults.stream()
-                        .map(r -> new ExportFailure(
-                                r.getInstanceId(),
-                                r.getError() != null ? r.getError() : "Unknown error",
-                                finalAttempt,
-                                ctx.getCurrentInstant()))
-                        .collect(Collectors.toList());
-
-                int exportedCount = (int) results.stream().filter(ExportResult::isSuccess).count();
-                return new BatchExportResult(false, exportedCount, failures);
+            // Skip backoff after the final attempt — we're about to give up.
+            if (attempt < MAX_RETRY_ATTEMPTS) {
+                // Exponential backoff between retry attempts: 60s, 120s (capped at 300s)
+                int backoffSeconds = Math.min(MIN_BACKOFF_SECONDS * (int) Math.pow(2, attempt - 1), MAX_BACKOFF_SECONDS);
+                ctx.createTimer(Duration.ofSeconds(backoffSeconds)).await();
             }
-
-            // Exponential backoff between retry attempts: 60s, 120s (capped at 300s)
-            int backoffSeconds = Math.min(MIN_BACKOFF_SECONDS * (int) Math.pow(2, attempt - 1), MAX_BACKOFF_SECONDS);
-            ctx.createTimer(Duration.ofSeconds(backoffSeconds)).await();
         }
 
-        // All attempts exhausted (unreachable due to return above, but satisfies compiler)
-        return new BatchExportResult(false, 0, null);
+        // All attempts exhausted — return failures from the last attempt.
+        final int finalAttempt = MAX_RETRY_ATTEMPTS;
+        List<ExportFailure> failures = lastFailedResults.stream()
+                .map(r -> new ExportFailure(
+                        r.getInstanceId(),
+                        r.getError() != null ? r.getError() : "Unknown error",
+                        finalAttempt,
+                        ctx.getCurrentInstant()))
+                .collect(Collectors.toList());
+
+        int exportedCount = (int) lastResults.stream().filter(ExportResult::isSuccess).count();
+        return new BatchExportResult(false, exportedCount, failures);
     }
 
     // Package-private for unit testing of chunking behavior.
