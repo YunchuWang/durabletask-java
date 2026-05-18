@@ -4,8 +4,6 @@ package com.microsoft.durabletask.exporthistory.constants;
 
 /**
  * Operation name constants for the {@code ExportJob} entity.
- * <p>
- * Java equivalent of .NET's {@code nameof(ExportJob.Create)} pattern.
  */
 public final class ExportJobOperationNames {
 

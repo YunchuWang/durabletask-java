@@ -20,8 +20,6 @@ import java.util.stream.Collectors;
 /**
  * Main orchestrator for export jobs. Manages the batch loop: list terminal instances,
  * export their history, checkpoint progress, and handle retries.
- * <p>
- * Matches the .NET {@code ExportJobOrchestrator} behavior exactly.
  */
 public class ExportJobOrchestrator implements TaskOrchestration {
 

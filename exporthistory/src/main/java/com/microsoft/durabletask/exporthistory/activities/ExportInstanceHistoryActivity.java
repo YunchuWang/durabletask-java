@@ -190,7 +190,7 @@ public class ExportInstanceHistoryActivity implements TaskActivity {
 
     private BlobContainerClient getOrCreateContainerClient(String containerName) {
         // Azure SDK blob clients are lightweight wrappers over a shared HttpClient — cheap to
-        // construct per invocation. Matches the .NET ExportInstanceHistoryActivity behavior.
+        // construct per invocation.
         BlobServiceClient serviceClient = new BlobServiceClientBuilder()
                 .connectionString(this.storageOptions.getConnectionString())
                 .buildClient();

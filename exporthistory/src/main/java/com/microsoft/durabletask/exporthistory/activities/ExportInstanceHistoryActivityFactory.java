@@ -11,7 +11,7 @@ import com.microsoft.durabletask.exporthistory.options.ExportHistoryStorageOptio
  * Factory for {@link ExportInstanceHistoryActivity}.
  * <p>
  * Captures {@link ExportHistoryStorageOptions} at registration time and injects
- * it into each activity instance (Java equivalent of .NET's {@code IOptions<T>}).
+ * it into each activity instance produced by {@link #create()}.
  */
 public class ExportInstanceHistoryActivityFactory implements TaskActivityFactory {
 
