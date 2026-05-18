@@ -162,7 +162,8 @@ public class ExportJobOrchestrator implements TaskOrchestration {
 
             // Skip backoff after the final attempt — we're about to give up.
             if (attempt < MAX_RETRY_ATTEMPTS) {
-                // Exponential backoff between retry attempts: 60s, 120s (capped at 300s)
+                // Exponential backoff between retry attempts: 60s before attempt 2, 120s before attempt 3.
+                // MAX_BACKOFF_SECONDS bounds the formula in case MAX_RETRY_ATTEMPTS is ever raised.
                 int backoffSeconds = Math.min(MIN_BACKOFF_SECONDS * (int) Math.pow(2, attempt - 1), MAX_BACKOFF_SECONDS);
                 ctx.createTimer(Duration.ofSeconds(backoffSeconds)).await();
             }
