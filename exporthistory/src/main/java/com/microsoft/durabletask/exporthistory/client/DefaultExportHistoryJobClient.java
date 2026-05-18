@@ -94,24 +94,6 @@ public class DefaultExportHistoryJobClient extends ExportHistoryJobClient {
         } catch (TimeoutException e) {
             throw new RuntimeException("Timed out waiting for create operation for job: " + this.jobId, e);
         }
-
-        // Wait for entity state to become visible (eventual consistency)
-        for (int i = 0; i < 10; i++) {
-            EntityMetadata metadata = this.durableTaskClient.getEntities()
-                    .getEntityMetadata(this.entityId, false);
-            if (metadata != null) {
-                return;
-            }
-            try {
-                Thread.sleep(500);
-            } catch (InterruptedException ie) {
-                Thread.currentThread().interrupt();
-                throw new RuntimeException("Interrupted waiting for entity visibility", ie);
-            }
-        }
-        throw new RuntimeException(
-                "Create operation completed but entity metadata for job '" + this.jobId
-                        + "' did not become visible within the expected time.");
     }
 
     @Override
