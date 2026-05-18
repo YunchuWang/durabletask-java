@@ -53,10 +53,6 @@ public class ExportInstanceHistoryActivity implements TaskActivity {
     private final DurableTaskClient client;
     private final ExportHistoryStorageOptions storageOptions;
 
-    // Lazily initialized and cached to avoid rebuilding per invocation
-    private volatile BlobContainerClient cachedContainerClient;
-    private volatile String cachedContainerName;
-
     public ExportInstanceHistoryActivity(DurableTaskClient client, ExportHistoryStorageOptions storageOptions) {
         this.client = client;
         this.storageOptions = storageOptions;
@@ -193,22 +189,13 @@ public class ExportInstanceHistoryActivity implements TaskActivity {
     }
 
     private BlobContainerClient getOrCreateContainerClient(String containerName) {
-        // Double-checked locking: reuse the cached client if the container name matches
-        if (this.cachedContainerClient != null && containerName.equals(this.cachedContainerName)) {
-            return this.cachedContainerClient;
-        }
-        synchronized (this) {
-            if (this.cachedContainerClient != null && containerName.equals(this.cachedContainerName)) {
-                return this.cachedContainerClient;
-            }
-            BlobServiceClient serviceClient = new BlobServiceClientBuilder()
-                    .connectionString(this.storageOptions.getConnectionString())
-                    .buildClient();
-            BlobContainerClient containerClient = serviceClient.getBlobContainerClient(containerName);
-            containerClient.createIfNotExists();
-            this.cachedContainerName = containerName;
-            this.cachedContainerClient = containerClient;
-            return containerClient;
-        }
+        // Azure SDK blob clients are lightweight wrappers over a shared HttpClient — cheap to
+        // construct per invocation. Matches the .NET ExportInstanceHistoryActivity behavior.
+        BlobServiceClient serviceClient = new BlobServiceClientBuilder()
+                .connectionString(this.storageOptions.getConnectionString())
+                .buildClient();
+        BlobContainerClient containerClient = serviceClient.getBlobContainerClient(containerName);
+        containerClient.createIfNotExists();
+        return containerClient;
     }
 }
