@@ -60,7 +60,7 @@ class ExportInstanceHistoryActivityTest {
     }
 
     @Test
-    void blobName_deterministic_samInputsProduceSameHash() {
+    void blobName_deterministic_sameInputsProduceSameHash() {
         Instant ts = Instant.parse("2026-01-15T10:30:00Z");
         String name1 = generateBlobFileName(ts, "instance-abc", ExportFormatKind.JSONL);
         String name2 = generateBlobFileName(ts, "instance-abc", ExportFormatKind.JSONL);
