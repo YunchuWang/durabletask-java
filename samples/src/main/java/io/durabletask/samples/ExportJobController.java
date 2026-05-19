@@ -3,7 +3,6 @@
 package io.durabletask.samples;
 
 import com.microsoft.durabletask.exporthistory.client.ExportHistoryClient;
-import com.microsoft.durabletask.exporthistory.client.ExportHistoryClients;
 import com.microsoft.durabletask.exporthistory.client.ExportHistoryJobClient;
 import com.microsoft.durabletask.exporthistory.exception.ExportJobNotFoundException;
 import com.microsoft.durabletask.exporthistory.models.*;
@@ -32,9 +31,8 @@ public class ExportJobController {
     private static final Logger logger = Logger.getLogger(ExportJobController.class.getName());
     private final ExportHistoryClient exportClient;
 
-    public ExportJobController() {
-        this.exportClient = ExportHistoryClients.create(
-                ExportHistorySample.client, ExportHistorySample.storageOptions);
+    public ExportJobController(ExportHistoryClient exportClient) {
+        this.exportClient = exportClient;
     }
 
     @PostMapping
