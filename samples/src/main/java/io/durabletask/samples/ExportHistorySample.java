@@ -26,11 +26,6 @@ import org.springframework.context.annotation.Bean;
 public class ExportHistorySample {
 
     public static void main(String[] args) {
-        System.out.println("Export History Web App starting...");
-        System.out.println("REST API: http://localhost:5009/export-jobs");
-
-        // Use port 5009 to avoid conflict with DTS emulator on 8080
-        System.setProperty("server.port", "5009");
         SpringApplication.run(ExportHistorySample.class, args);
     }
 
